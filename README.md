@@ -6,6 +6,8 @@ with native support for **Linux (x86 / WSL)** for development, debugging, and te
 It forwards DNS queries to upstream resolvers while supporting local domain overrides and exceptions, 
 indexed wildcard/glob rules, an in-memory TTL-aware cache, hot configuration reloads, and a local WebUI control panel.
 
+For quick access to the WebUI on **PlayStation 5**, a dedicated `.pkg` shortcut (`PPND10000.pkg`) is provided; on **PlayStation 4** or other platforms, you can open the WebUI directly from a standard web browser using the local address and port `9053` (or your configured `web_port`).
+
 Based on the original NanoDNS v0.4 implementation by Drakmor (`https://github.com/drakmor/nanoDNS`)
 
 ### Supported Platforms
