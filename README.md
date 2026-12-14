@@ -1,12 +1,12 @@
 # NanoDNS+ v0.4.1
-## Optimized and WebUI By Sondio
+### Optimized and WebUI By Sondio
 
 **NanoDNS+** is a UDP DNS proxy and payload built for **PlayStation 4** and **PlayStation 5**, 
 with native support for **Linux (x86 / WSL)** for development, debugging, and testing. 
 It forwards DNS queries to upstream resolvers while supporting local domain overrides and exceptions, 
 indexed wildcard/glob rules, an in-memory TTL-aware cache, hot configuration reloads, and a local WebUI control panel.
 
-Based on the original NanoDNS v0.4 implementation by Drakmor ([`https://github.com/drakmor/nanoDNS`](https://github.com/drakmor/nanoDNS))
+Based on the original NanoDNS v0.4 implementation by Drakmor (`https://github.com/drakmor/nanoDNS`)
 
 ### Supported Platforms
 - **PlayStation 4 (`PLATFORM_PS4`)** — payload build via `Makefile.ps4`
@@ -244,26 +244,34 @@ The project uses separate Makefiles depending on target platform and test instru
 | `Makefile` | `NanoDNS+_PS5.elf` and `NanoDNS+_PS4.elf` (`all`, `ps5`, `ps4`, `test`, `test-ps5`, `test-ps4`) | Delegates to `Makefile.ps5` and `Makefile.ps4` using SDK paths and host/port settings |
 | `Makefile.ps4` | `NanoDNS+_PS4.elf` (`PLATFORM_PS4=1`) | Uses `orbis.mk`, links `-lSceNet -lpthread`, strips symbols if strip tool is present |
 | `Makefile.ps5` | `NanoDNS+_PS5.elf` (`PLATFORM_PS5=1`) | Uses `prospero.mk`, links `-lSceNet -lpthread`, strips symbols if strip tool is present |
-| `Makefile.linux` | `NanoDNS+_linux` (`PLATFORM_LINUX=1`) | Native Linux/WSL build with `-g -O2 -lpthread`, optional `DATA_DIR` override, and `run` target |
-| `Makefile.tsan` | `NanoDNS+_tsan` (`PLATFORM_LINUX=1`) | Linux/WSL concurrency test build; pass `TSAN=1` to enable `-fsanitize=thread -O1` |
+| `Makefile.linux` | `nanodns_linux` (`PLATFORM_LINUX=1`) | Native Linux/WSL build with `-g -O2 -lpthread`, optional `DATA_DIR` override, and `run` target |
+| `Makefile.tsan` | `nanodns_tsan` (`PLATFORM_LINUX=1`) | Linux/WSL concurrency test build; pass `TSAN=1` to enable `-fsanitize=thread -O1` |
 
 ### Running the ThreadSanitizer (`TSan`) Test on Linux / WSL
 
-1. Stop any running `NanoDNS+` process and clean previous build artifacts:
+1. Stop any running `nanodns` process and clean previous build artifacts:
 
-   pkill -f NanoDNS+ || true
-   make -f Makefile.tsan clean
+```bash
+pkill -f nanodns || true
+make -f Makefile.tsan clean
+```
 
-2. Build with TSAN=1 (and an optional DATA_DIR=... override if you do not want to use the default):
+2. Build with `TSAN=1` (and an optional `DATA_DIR=...` override if you do not want to use the default):
 
-    make -f Makefile.tsan TSAN=1
+```bash
+make -f Makefile.tsan TSAN=1
+```
 
-3. Run ./NanoDNS+_tsan with TSAN_OPTIONS so reports are printed without aborting on the first finding:
+3. Run `./nanodns_tsan` with `TSAN_OPTIONS` so reports are printed without aborting on the first finding:
 
-    TSAN_OPTIONS="halt_on_error=0:second_deadlock_stack=1:history_size=7" ./NanoDNS+_tsan
+```bash
+TSAN_OPTIONS="halt_on_error=0:second_deadlock_stack=1:history_size=7" ./nanodns_tsan
+```
 
-4. In a second terminal, generate concurrent DNS queries (cached, uncached, and overridden), WebUI traffic, and SIGHUP reloads while watching stderr on the TSan terminal for any race or lock-order warnings:
+4. In a second terminal, generate concurrent DNS queries (cached, uncached, and overridden), WebUI traffic, and `SIGHUP` reloads while watching `stderr` on the `TSan` terminal for any race or lock-order warnings:
 
-    printf '%s\n' example.com [www.googleadservices.com](https://www.googleadservices.com) example.com | xargs -P 8 -I{} dig @127.0.0.1 {} +tries=1 +time=1 > /dev/null
-    curl -s [http://127.0.0.1:9053/](http://127.0.0.1:9053/) > /dev/null
-    kill -HUP $(pgrep -n NanoDNS+_tsan)
+```bash
+printf '%s\n' example.com www.googleadservices.com example.com | xargs -P 8 -I{} dig @127.0.0.1 {} +tries=1 +time=1 > /dev/null
+curl -s http://127.0.0.1:9053/ > /dev/null
+kill -HUP $(pgrep -n nanodns_tsan)
+```
