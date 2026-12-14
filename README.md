@@ -1,4 +1,5 @@
-# NanoDNS+ v0.4.1 (Mod By Sondio)
+# NanoDNS+ v0.4.1
+### Optimized and WebUI By Sondio
 
 **NanoDNS+** is a UDP DNS proxy and payload built for **PlayStation 4** and **PlayStation 5**, 
 with native support for **Linux (x86 / WSL)** for development, debugging, and testing. 
