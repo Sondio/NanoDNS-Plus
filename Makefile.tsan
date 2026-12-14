@@ -1,0 +1,46 @@
+CC ?= gcc
+ELF ?= NanoDNS+_tsan
+SRC_DIR := source
+INC_DIR := include
+
+SRCS := \
+	$(SRC_DIR)/main.c \
+	$(SRC_DIR)/debug.c \
+	$(SRC_DIR)/network.c \
+	$(SRC_DIR)/utils.c \
+	$(SRC_DIR)/web.c
+
+DEP_FILE := $(ELF).d
+
+CFLAGS += -Wall -Wextra -Werror -O2 -g -std=c11 \
+	-DPLATFORM_LINUX=1 -D_GNU_SOURCE \
+	-I$(INC_DIR) -MMD -MP -MF $(DEP_FILE)
+
+ifdef DATA_DIR
+CFLAGS += -DDATA_DIR=\"$(DATA_DIR)\"
+endif
+
+ifeq ($(TSAN),1)
+CFLAGS += -fsanitize=thread -O1
+LDLIBS += -fsanitize=thread
+endif
+
+LDLIBS += -lpthread
+
+.PHONY: all clean run
+
+all: $(ELF)
+
+$(ELF): $(SRCS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+	@rm -f $(DEP_FILE)
+
+ifneq ($(MAKECMDGOALS),clean)
+-include $(DEP_FILE)
+endif
+
+clean:
+	rm -f $(ELF) $(DEP_FILE) *.d $(SRC_DIR)/*.d
+
+run: $(ELF)
+	./$(ELF)

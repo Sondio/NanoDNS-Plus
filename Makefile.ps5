@@ -1,0 +1,49 @@
+PS5_HOST ?= ps5
+PS5_PORT ?= 9021
+PS5_PAYLOAD_SDK ?= /opt/ps5-payload-sdk
+
+ifdef PS5_PAYLOAD_SDK
+    include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
+else
+    $(error PS5_PAYLOAD_SDK is undefined)
+endif
+
+ELF ?= NanoDNS+_PS5.elf
+SRC_DIR := source
+INC_DIR := include
+
+SRCS := \
+	$(SRC_DIR)/main.c \
+	$(SRC_DIR)/debug.c \
+	$(SRC_DIR)/network.c \
+	$(SRC_DIR)/utils.c \
+	$(SRC_DIR)/web.c
+
+DEP_FILE := $(ELF:.elf=.d)
+
+ELF_STRIP := $(firstword $(wildcard $(PS5_PAYLOAD_SDK)/bin/prospero-llvm-strip) \
+	$(wildcard $(PS5_PAYLOAD_SDK)/bin/prospero-strip))
+
+CFLAGS += -Wall -Wextra -Werror -O2 -std=c11 -DPLATFORM_PS5=1 -D_GNU_SOURCE -I$(INC_DIR) -MMD -MP -MF $(DEP_FILE)
+LDLIBS += -lSceNet -lpthread
+
+.PHONY: all clean test
+
+all: $(ELF)
+
+$(ELF): $(SRCS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+ifneq ($(ELF_STRIP),)
+	$(ELF_STRIP) --strip-all $@
+endif
+	@rm -f $(DEP_FILE)
+
+ifneq ($(MAKECMDGOALS),clean)
+-include $(DEP_FILE)
+endif
+
+clean:
+	rm -f $(ELF) $(DEP_FILE) *.d $(SRC_DIR)/*.d
+
+test: $(ELF)
+	$(PS5_DEPLOY) -h $(PS5_HOST) -p $(PS5_PORT) $^
