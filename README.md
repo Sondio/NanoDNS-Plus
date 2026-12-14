@@ -15,6 +15,14 @@ Based on the original NanoDNS v0.4 implementation by Drakmor (`https://github.co
 - **PlayStation 5 (`PLATFORM_PS5`)** — payload build via `Makefile.ps5`
 - **Linux x86 / WSL (`PLATFORM_LINUX`)** — native build and test/ThreadSanitizer workflows via `Makefile.linux` and `Makefile.tsan`
 
+## Migration from Original NanoDNS
+
+If you are upgrading from the original NanoDNS implementation by Drakmor:
+
+1. **Stop the original instance manually first.** Close or terminate the running Drakmor NanoDNS process/payload before starting **NanoDNS+** so it does not conflict with the DNS listener or WebUI ports.
+2. **Configuration preservation and merge.** Your existing `nanodns.ini` is preserved/backed up and merged with the new configuration format so your existing rules, overrides, exceptions, and upstream settings are kept while adopting the new options (such as caching, reload interval, logging controls, and WebUI settings).
+3. **Verify settings after startup.** Review the merged configuration (or open the WebUI on port `9053` / your configured `web_port`) and set `web_token` if you expose the control panel on your local network.
+
 ## Executive Summary
 
 NanoDNS v0.4.1 targets PS4 and PS5 payloads (`PLATFORM_PS4` / `PLATFORM_PS5`) and keeps the core of the
