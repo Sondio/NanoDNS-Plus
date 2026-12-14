@@ -170,22 +170,22 @@ send_startup_notification(const app_config_t *cfg, bool ipv4_listening,
   }
   if(ipv4_listening && ipv6_listening) {
     rc = snprintf(req.message, sizeof(req.message),
-                  "%s v%s %s\nListening on %s:%d and [%s]:%d%s",
+                  "%s v%s\n%s\nListening on %s:%d and [%s]:%d%s",
                   APP_NAME, APP_VERSION, APP_COPYRIGHT, cfg->bind_text, DNS_PORT,
                   cfg->bind6_text, DNS_PORT, web_line);
   } else if(ipv6_listening) {
     rc = snprintf(req.message, sizeof(req.message),
-                  "%s v%s %s\nListening on [%s]:%d%s", APP_NAME,
+                  "%s v%s\n%s\nListening on [%s]:%d%s", APP_NAME,
                   APP_VERSION, APP_COPYRIGHT, cfg->bind6_text, DNS_PORT,
                   web_line);
   } else if(ipv4_listening) {
     rc = snprintf(req.message, sizeof(req.message),
-                  "%s v%s %s\nListening on %s:%d%s", APP_NAME,
+                  "%s v%s\n%s\nListening on %s:%d%s", APP_NAME,
                   APP_VERSION, APP_COPYRIGHT, cfg->bind_text, DNS_PORT,
                   web_line);
   } else {
     rc = snprintf(req.message, sizeof(req.message),
-                  "%s v%s %s\nNo DNS listener active", APP_NAME, APP_VERSION,
+                  "%s v%s\n%s\nNo DNS listener active", APP_NAME, APP_VERSION,
                   APP_COPYRIGHT);
   }
   if(rc < 0 || (size_t)rc >= sizeof(req.message)) {

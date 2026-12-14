@@ -1,4 +1,16 @@
-# NanoDNS v0.4.1 (Mod By Sondio) vs. Original Implementation
+# NanoDNS+ v0.4.1 (Mod By Sondio)
+
+**NanoDNS+** is a UDP DNS proxy and payload built for **PlayStation 4** and **PlayStation 5**, 
+with native support for **Linux (x86 / WSL)** for development, debugging, and testing. 
+It forwards DNS queries to upstream resolvers while supporting local domain overrides and exceptions, 
+indexed wildcard/glob rules, an in-memory TTL-aware cache, hot configuration reloads, and a local WebUI control panel.
+
+Based on the original NanoDNS v0.4 implementation by Drakmor ([`https://github.com/drakmor/nanoDNS`](https://github.com/drakmor/nanoDNS))
+
+### Supported Platforms
+- **PlayStation 4 (`PLATFORM_PS4`)** — payload build via `Makefile.ps4`
+- **PlayStation 5 (`PLATFORM_PS5`)** — payload build via `Makefile.ps5`
+- **Linux x86 / WSL (`PLATFORM_LINUX`)** — native build and test/ThreadSanitizer workflows via `Makefile.linux` and `Makefile.tsan`
 
 ## Executive Summary
 
@@ -234,7 +246,7 @@ The project uses separate Makefiles depending on target platform and test instru
 | `Makefile.linux` | `NanoDNS+_linux` (`PLATFORM_LINUX=1`) | Native Linux/WSL build with `-g -O2 -lpthread`, optional `DATA_DIR` override, and `run` target |
 | `Makefile.tsan` | `NanoDNS+_tsan` (`PLATFORM_LINUX=1`) | Linux/WSL concurrency test build; pass `TSAN=1` to enable `-fsanitize=thread -O1` |
 
-## Running the ThreadSanitizer (`TSan`) Test on Linux / WSL
+### Running the ThreadSanitizer (`TSan`) Test on Linux / WSL
 
 1. Stop any running `NanoDNS+` process and clean previous build artifacts:
 
